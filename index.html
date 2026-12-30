@@ -29,7 +29,7 @@ button{font:inherit;font-weight:600;min-height:44px;padding:0 20px;border-radius
 @media(prefers-color-scheme:dark){html,body,#load,#off,#slow{background:#0e141b;color:#e8eef4}#slow .s{color:#93a3b3}}
 </style></head><body>
 <iframe id="app" title="Total Radon CRM" allow="clipboard-write; geolocation"></iframe>
-<div id="load"><div><img src="icon-192.png" alt=""><p>Opening your CRM…</p></div></div>
+<div id="load"><div><img src="icon-192.png" alt=""><p>Opening your CRM…</p><p id="hint" style="font-size:14px;opacity:.75;margin-top:4px"></p></div></div>
 <div id="off"><div><p>You’re offline. Your CRM needs a connection.</p><button id="retry">Try again</button></div></div>
 <div id="slow"><div><p>The CRM is taking a long time to open on this device.</p><p class="s">This usually means this computer is blocking Google’s app inside another page, or the CRM link isn’t set to “Anyone.”</p><a id="direct" target="_blank" rel="noopener">Open the CRM directly</a><button id="retry2" class="sec">Try again</button></div></div>
 <script>
@@ -39,12 +39,16 @@ const APP_URL = 'https://script.google.com/macros/s/AKfycbzVvFMbK33-cIAxsw8wkQuK
 const f=document.getElementById('app'),load=document.getElementById('load'),off=document.getElementById('off');
 function open(){if(!navigator.onLine){off.classList.add('on');return}off.classList.remove('on');f.src=APP_URL}
 const slow=document.getElementById('slow');document.getElementById('direct').href=APP_URL;
-let done=false;const t=setTimeout(()=>{if(!done){load.classList.add('hide');slow.classList.add('on')}},10000);
+let done=false;
+// Some computers won't show Google's app inside this page. There, open it directly in this window instead, and remember that.
+const goDirect=()=>{try{localStorage.setItem('trsDirect','1')}catch(e){}location.replace(APP_URL)};
+const t=setTimeout(()=>{if(!done)goDirect()},8000);
 f.addEventListener('load',()=>{if(!f.src)return;done=true;clearTimeout(t);setTimeout(()=>load.classList.add('hide'),300)});
 document.getElementById('retry2').onclick=()=>location.reload();
 document.getElementById('retry').onclick=()=>location.reload();
 window.addEventListener('online',()=>{if(off.classList.contains('on'))open()});
-open();
+let direct=false;try{direct=localStorage.getItem('trsDirect')==='1'}catch(e){}
+if(direct&&navigator.onLine){clearTimeout(t);location.replace(APP_URL)}else open();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body></html>
