@@ -21,19 +21,27 @@ iframe{display:block;width:100%;height:100%;border:0}
 #load p{color:#5b6b7a;margin:12px 0 0}
 #off{display:none;position:fixed;inset:0;place-items:center;text-align:center;padding:24px;background:#fff}
 #off.on{display:grid}
+#slow{display:none;position:fixed;inset:0;place-items:center;text-align:center;padding:24px;background:inherit}
+#slow.on{display:grid}#slow p{max-width:420px;margin:0 auto 14px}#slow .s{color:#5b6b7a;font-size:15px}
+#slow a{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:10px;background:#1f63c6;color:#fff;font-weight:600;text-decoration:none;margin:6px}
+.sec{background:transparent;color:#1f63c6;border:1px solid #1f63c6;margin:6px}
 button{font:inherit;font-weight:600;min-height:44px;padding:0 20px;border-radius:10px;border:0;background:#1f63c6;color:#fff}
-@media(prefers-color-scheme:dark){html,body,#load,#off{background:#0e141b;color:#e8eef4}}
+@media(prefers-color-scheme:dark){html,body,#load,#off,#slow{background:#0e141b;color:#e8eef4}#slow .s{color:#93a3b3}}
 </style></head><body>
 <iframe id="app" title="Total Radon CRM" allow="clipboard-write; geolocation"></iframe>
 <div id="load"><div><img src="icon-192.png" alt=""><p>Opening your CRM…</p></div></div>
 <div id="off"><div><p>You’re offline. Your CRM needs a connection.</p><button id="retry">Try again</button></div></div>
+<div id="slow"><div><p>The CRM is taking a long time to open on this device.</p><p class="s">This usually means this computer is blocking Google’s app inside another page, or the CRM link isn’t set to “Anyone.”</p><a id="direct" target="_blank" rel="noopener">Open the CRM directly</a><button id="retry2" class="sec">Try again</button></div></div>
 <script>
 // ▼ Your Google Apps Script web app link (ends in /exec)
 const APP_URL = 'https://script.google.com/macros/s/AKfycbzVvFMbK33-cIAxsw8wkQuKHEsoRC5MQJ3RMyNsw9J6hv1e6Zq9it5cT_9z56HjNs8Z/exec';
 
 const f=document.getElementById('app'),load=document.getElementById('load'),off=document.getElementById('off');
 function open(){if(!navigator.onLine){off.classList.add('on');return}off.classList.remove('on');f.src=APP_URL}
-f.addEventListener('load',()=>setTimeout(()=>load.classList.add('hide'),300));
+const slow=document.getElementById('slow');document.getElementById('direct').href=APP_URL;
+let done=false;const t=setTimeout(()=>{if(!done){load.classList.add('hide');slow.classList.add('on')}},10000);
+f.addEventListener('load',()=>{if(!f.src)return;done=true;clearTimeout(t);setTimeout(()=>load.classList.add('hide'),300)});
+document.getElementById('retry2').onclick=()=>location.reload();
 document.getElementById('retry').onclick=()=>location.reload();
 window.addEventListener('online',()=>{if(off.classList.contains('on'))open()});
 open();

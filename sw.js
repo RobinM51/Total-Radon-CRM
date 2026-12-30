@@ -1,6 +1,6 @@
 // Keeps the app's own shell (icon, launcher page) on the phone so it opens fast.
 // Your customer data is never stored here; it always comes live from your Google Sheet.
-const CACHE = 'radon-crm-v1';
+const CACHE = 'radon-crm-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
