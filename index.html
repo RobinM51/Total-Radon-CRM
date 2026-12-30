@@ -43,7 +43,8 @@ let done=false;
 // Some computers won't show Google's app inside this page. There, open it directly in this window instead, and remember that.
 const goDirect=()=>{try{localStorage.setItem('trsDirect','1')}catch(e){}location.replace(APP_URL)};
 const t=setTimeout(()=>{if(!done)goDirect()},8000);
-f.addEventListener('load',()=>{if(!f.src)return;done=true;clearTimeout(t);setTimeout(()=>load.classList.add('hide'),300)});
+// The CRM sends 'trs-ready' once it has really opened inside this page.
+window.addEventListener('message',e=>{if(e.data==='trs-ready'&&!done){done=true;clearTimeout(t);setTimeout(()=>load.classList.add('hide'),200)}});
 document.getElementById('retry2').onclick=()=>location.reload();
 document.getElementById('retry').onclick=()=>location.reload();
 window.addEventListener('online',()=>{if(off.classList.contains('on'))open()});
